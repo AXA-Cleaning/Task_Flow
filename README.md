@@ -79,7 +79,7 @@ After changing Edge Function code, redeploy both functions to the same project (
 
 ## GitHub repository and Pages deployment
 
-Keep the repository private, enable branch protection and require CI checks. In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source (not “Deploy from a branch”). This one-time setting is required; the workflow does not request an administrator PAT to change repository settings. A branch-based Pages build can serve the raw TypeScript entry point instead of the compiled Vite application. Add these repository-level Actions variables (or secrets; variables are recommended) — build jobs do not read environment-scoped values unless assigned to an environment:
+This copy is intentionally public-source. Keep production records, credentials, proof files and private configuration out of Git; enable branch protection and require CI checks. In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source (not “Deploy from a branch”). This one-time setting is required; the workflow does not request an administrator PAT to change Pages settings. A branch-based Pages build can serve the raw TypeScript entry point instead of the compiled Vite application. Add these repository-level Actions variables (or secrets; variables are recommended) — build jobs do not read environment-scoped values unless assigned to an environment:
 
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
@@ -87,7 +87,7 @@ Keep the repository private, enable branch protection and require CI checks. In 
 
 The Pages workflow validates that the URL and anon key are present and fails rather than publishing an app with no backend configuration. These two client values are included in the public bundle; the anon key is not a secret.
 
-For an organization/user site (`https://OWNER.github.io/`), set `VITE_BASE_PATH=/`. For a project site (`https://OWNER.github.io/REPOSITORY/`), set `VITE_BASE_PATH=/REPOSITORY/` including both slashes. Push to `main` or run the workflow manually. GitHub Pages publishes only `dist/`; `404.html` supports direct SPA-route loads. Keep Pages visibility appropriate for your GitHub plan and remember that the client bundle is public even when its source repository is private.
+For an organization/user site (`https://OWNER.github.io/`), set `VITE_BASE_PATH=/`. For a project site (`https://OWNER.github.io/REPOSITORY/`), set `VITE_BASE_PATH=/REPOSITORY/` including both slashes. Push to `main` or run the workflow manually. GitHub Pages publishes only `dist/`; `404.html` supports direct SPA-route loads. Both this source repository and the client bundle are public; do not rely on source privacy to protect anything included in either.
 
 Migrations are intentionally **not** auto-applied by Pages CI. Review and apply database changes to the intended Supabase environment as a separate controlled operation.
 
