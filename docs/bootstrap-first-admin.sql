@@ -7,9 +7,9 @@
 
 do $bootstrap$
 declare
-  bootstrap_email text := lower(trim('buddikaashansilva@hotmail.com'));
-  bootstrap_username text := lower(trim('Ashan'));
-  bootstrap_full_name text := trim('Buddika Ashan Silva');
+  bootstrap_email text := lower(trim('replace_with_admin@example.com'));
+  bootstrap_username text := lower(trim('replace_with_username'));
+  bootstrap_full_name text := trim('replace_with_full_name');
   auth_user_id uuid;
   organisation_uuid uuid;
 begin

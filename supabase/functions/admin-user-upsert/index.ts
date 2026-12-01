@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 
-const productionOrigin = Deno.env.get('APP_ORIGIN')?.trim() || 'https://buddika-a-silva.github.io';
+const productionOrigin = Deno.env.get('APP_ORIGIN')?.trim() || 'https://axa-cleaning.github.io';
 
 function corsHeaders(origin: string | null) {
   const allowedOrigins = new Set([

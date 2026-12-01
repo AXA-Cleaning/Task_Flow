@@ -14,12 +14,12 @@
 
 - Separate Supabase projects and credentials for development, test and production.
 - Turn off public signup; set strong password policy, email confirmations, redirect allow-list, session policy, auth rate limits and MFA for administrative accounts.
-- Set `APP_ORIGIN` to exactly `https://buddika-a-silva.github.io` for production (origin only; no path). Set function CORS explicitly; do not use wildcard production origins. The current functions default to this production origin if the secret is absent.
+- Set `APP_ORIGIN` to exactly `https://axa-cleaning.github.io` for production (origin only; no path). Set function CORS explicitly; do not use wildcard production origins. The current functions default to this production origin if the secret is absent.
 - Email is optional for account creation; without a real recovery email the user cannot self-serve email password recovery and an authorised admin must issue a new temporary password. Configure custom SMTP only if email-based password recovery is required. Supabase Auth is the sole password system.
 - Store `SUPABASE_SERVICE_ROLE_KEY` only in Supabase Edge Function secrets. Rotate it after suspected exposure. Never set it in `VITE_*`, GitHub Pages, Git or Actions artifacts.
 - Keep the bucket private; review allowed MIME/size configuration and use malware scanning/retention controls before accepting external production files.
 - GitHub Pages provides static hosting and cannot set arbitrary response headers. Add CSP, HSTS, frame, content-type and referrer headers through an approved CDN/custom domain proxy if required by policy. Do not rely on meta tags for HSTS.
-- Configure private-repository secret scanning, Dependabot, branch protection and Actions least privilege.
+- Configure available secret scanning, Dependabot, branch protection and Actions least privilege. Treat all committed code as public.
 
 ## Data handling
 

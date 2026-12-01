@@ -4,7 +4,7 @@ English-only task, budget and expense tracking for AXA Cleaning. **Product by Ar
 
 ## Security boundary
 
-- Keep the source repository **private**. GitHub Pages is public hosting: anyone who has the site URL can download the compiled JavaScript. Never deploy production records, credentials, proof files, private configuration or the Supabase service-role key.
+- This copy is intended for a **public source repository**. Keep production records, credentials, proof files and private configuration out of Git. GitHub Pages also publishes the compiled JavaScript. Never deploy production records, credentials, proof files, private configuration or the Supabase service-role key.
 - Production data is stored only in Supabase Auth, PostgreSQL and the private `task-proofs` Storage bucket. Browser session tokens use `sessionStorage` (tab-scoped) and no business data is persisted in browser storage.
 - The public anon key is intentionally used by the app. It is not a secret; RLS is the authorization boundary. Service-role credentials are used only inside Supabase Edge Functions.
 - Do not use the local synthetic seed outside an isolated development Supabase project.
@@ -37,7 +37,7 @@ Signing in to GitHub or Supabase Dashboard does **not** create an AXA Cleaning a
 
 ### One-time: bootstrap the first Super Admin
 
-1. In Supabase Dashboard, select the **AxaCleaning_TaskFlow** project → **Authentication → Users** → **Add user**. Create the first Super Admin with their real email and a temporary password; do not send an invitation. Do not create a public/demo login or use synthetic `.taskflow.local` accounts in production.
+1. In Supabase Dashboard, select the **Task_Flow** project → **Authentication → Users** → **Add user**. Create the first Super Admin with their real email and a temporary password; do not send an invitation. Do not create a public/demo login or use synthetic `.taskflow.local` accounts in production.
 2. Open **SQL Editor → New query**. Open [docs/bootstrap-first-admin.sql](docs/bootstrap-first-admin.sql), replace the email, username, and full name values with that user's details, paste the SQL into the editor, and run it once. It creates/uses the AXA Cleaning organisation and links the Auth identity to a `super_admin` profile with first-login password reset required.
 3. Give the user their temporary password through a secure channel. They can sign in with their email and temporary password, finish the required password reset, and reach the app.
 
@@ -70,7 +70,7 @@ The two `tester.*@taskflow.local` users above are synthetic local-development fi
 1. Create separate Supabase development, test and production projects. Do not import the local seed into production.
 2. Configure Auth email/password, password policy (at least 8 characters), email delivery, redirect allow-list, session duration, abuse protection and MFA requirements for privileged roles. Disable public sign-up.
 3. Link the CLI to the intended project and apply reviewed migrations. Verify all tables have RLS enabled, the anonymous role has no business grants, and `task-proofs` is private with the 10 MiB MIME allow-list.
-4. Add `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, a cryptographically random `LOGIN_RATE_LIMIT_SALT` of at least 32 characters, and `APP_ORIGIN=https://buddika-a-silva.github.io` as Supabase Function secrets. `APP_ORIGIN` is the site origin only—no repository path or trailing slash. The function has the same production-origin fallback, but explicitly setting the secret is recommended. Never add the service-role key or rate-limit salt to GitHub variables or `VITE_*` values.
+4. Add `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, a cryptographically random `LOGIN_RATE_LIMIT_SALT` of at least 32 characters, and `APP_ORIGIN=https://axa-cleaning.github.io` as Supabase Function secrets. `APP_ORIGIN` is the site origin only—no repository path or trailing slash. The function has the same production-origin fallback, but explicitly setting the secret is recommended. Never add the service-role key or rate-limit salt to GitHub variables or `VITE_*` values.
 5. Deploy `username-login` and `admin-user-upsert`. Configure Auth rate-limiting and monitor denied requests. User creation does not send mail; maintain a secure channel for sharing one-time passwords and configure a real recovery email when available.
 6. Bootstrap the first Super Admin through a reviewed, one-time server-side process using Supabase dashboard/SQL with restricted operator access. Create the organisation and matching profile; do not expose this bootstrap secret or script to the browser. Verify there is at least one active Super Admin before handoff.
 7. Configure storage retention/backup and test proof restore and private signed-link access.
