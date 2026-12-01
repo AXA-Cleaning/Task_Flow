@@ -1,0 +1,11 @@
+{
+  "name": "AXA Cleaning",
+  "short_name": "AXA Cleaning",
+  "description": "Secure task, budget and expense tracking for AXA Cleaning.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#f7f8fc",
+  "icons": [{ "src": "axa-cleaning-logo.jpeg", "sizes": "1024x1024", "type": "image/jpeg", "purpose": "any maskable" }]
+}
