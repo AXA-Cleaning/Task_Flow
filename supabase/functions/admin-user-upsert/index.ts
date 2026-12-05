@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
+import { canManageSuperAdminAccount } from './authorization.ts';
 
 const productionOrigin = Deno.env.get('APP_ORIGIN')?.trim() || 'https://task.axacleaning.com';
 
@@ -31,7 +32,7 @@ Deno.serve(async (request: Request) => {
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: { user: caller }, error: callerError } = await admin.auth.getUser(token);
     if (callerError || !caller) return respond({ error: 'Unauthorized' }, 401);
-    const { data: actor } = await admin.from('profiles').select('id,organisation_id,role,is_active').eq('id', caller.id).maybeSingle();
+    const { data: actor } = await admin.from('profiles').select('id,organisation_id,role,is_active,can_manage_super_admins').eq('id', caller.id).maybeSingle();
     if (!actor?.is_active || actor.role !== 'super_admin') return respond({ error: 'Forbidden' }, 403);
     const input = await request.json();
     if (input.action === 'set-scope') {
@@ -44,6 +45,7 @@ Deno.serve(async (request: Request) => {
       if (typeof input.user_id !== 'string') return respond({ error: 'Invalid account' }, 400);
       const { data: target } = await admin.from('profiles').select('id,username,role,is_active,deleted_at,organisation_id,must_reset_password').eq('id', input.user_id).maybeSingle();
       if (!target || target.organisation_id !== actor.organisation_id || !target.is_active || target.deleted_at) return respond({ error: 'Account not found or inactive' }, 404);
+      if (!canManageSuperAdminAccount(actor.can_manage_super_admins, target.role)) return respond({ error: 'Forbidden' }, 403);
       const password = temporaryPassword();
       const { error: profileError } = await admin.from('profiles').update({ must_reset_password: true, updated_by: actor.id }).eq('id', target.id).eq('organisation_id', actor.organisation_id);
       if (profileError) return respond({ error: 'Could not set the required password reset' }, 409);
@@ -59,14 +61,16 @@ Deno.serve(async (request: Request) => {
     }
     const { id, email, username, full_name, role, phone, employee_id, department, timezone, is_active, job_position = 'employee', manager_id = null } = input;
     const normalizedEmployeeId = typeof employee_id === 'string' ? employee_id.trim() : '';
-    if (!['assigner', 'end_user', 'super_admin'].includes(role) || (!id && role === 'super_admin') || typeof username !== 'string' || !/^[a-z0-9._-]{3,40}$/.test(username) || typeof full_name !== 'string' || full_name.trim().length < 2 || normalizedEmployeeId.length < 2 || normalizedEmployeeId.length > 40 || !['employee', 'manager'].includes(job_position) || (manager_id !== null && typeof manager_id !== 'string') || (is_active !== undefined && typeof is_active !== 'boolean')) return respond({ error: 'Enter a valid employee number and profile details' }, 400);
+    if (!['assigner', 'end_user', 'super_admin'].includes(role) || typeof username !== 'string' || !/^[a-z0-9._-]{3,40}$/.test(username) || typeof full_name !== 'string' || full_name.trim().length < 2 || normalizedEmployeeId.length < 2 || normalizedEmployeeId.length > 40 || !['employee', 'manager'].includes(job_position) || (manager_id !== null && typeof manager_id !== 'string') || (is_active !== undefined && typeof is_active !== 'boolean')) return respond({ error: 'Enter a valid employee number and profile details' }, 400);
+    if (!id && !canManageSuperAdminAccount(actor.can_manage_super_admins, null, role)) return respond({ error: 'Forbidden' }, 403);
     const { data: duplicate } = await admin.from('profiles').select('id').eq('username', username.toLowerCase()).neq('id', typeof id === 'string' ? id : '00000000-0000-0000-0000-000000000000').maybeSingle();
     if (duplicate) return respond({ error: 'Username is already in use' }, 409);
     const normalizedEmail = typeof email === 'string' && email.trim() ? email.trim().toLowerCase() : null;
     if (normalizedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return respond({ error: 'Enter a valid email address or leave it blank' }, 400);
     if (id) {
-      const { data: target } = await admin.from('profiles').select('id,username,full_name,role,is_active,organisation_id,manager_id,job_position').eq('id', id).maybeSingle();
+      const { data: target } = await admin.from('profiles').select('id,username,full_name,role,is_active,organisation_id,manager_id,job_position,can_manage_super_admins').eq('id', id).maybeSingle();
       if (!target || target.organisation_id !== actor.organisation_id) return respond({ error: 'Not found' }, 404);
+      if (!canManageSuperAdminAccount(actor.can_manage_super_admins, target.role, role)) return respond({ error: 'Forbidden' }, 403);
       const nextActive = is_active ?? target.is_active;
       if (manager_id === id) return respond({ error: 'A user cannot report to themselves' }, 400);
       if (manager_id) {
@@ -94,7 +98,7 @@ Deno.serve(async (request: Request) => {
           return respond({ error: 'Could not update the account email. Check whether it is already registered.' }, 409);
         }
       }
-      const { error } = await admin.from('profiles').update({ username: username.toLowerCase(), full_name: full_name.trim(), recovery_email: normalizedEmail, phone, employee_id: normalizedEmployeeId, department, role, job_position, manager_id, language: 'en', timezone, is_active: nextActive, can_manage_users: false, deleted_at: nextActive ? null : new Date().toISOString(), updated_by: actor.id }).eq('id', id).eq('organisation_id', actor.organisation_id);
+      const { error } = await admin.from('profiles').update({ username: username.toLowerCase(), full_name: full_name.trim(), recovery_email: normalizedEmail, phone, employee_id: normalizedEmployeeId, department, role, job_position, manager_id, language: 'en', timezone, is_active: nextActive, can_manage_users: false, can_manage_super_admins: role === 'super_admin' && target.role === 'super_admin' ? target.can_manage_super_admins : false, deleted_at: nextActive ? null : new Date().toISOString(), updated_by: actor.id }).eq('id', id).eq('organisation_id', actor.organisation_id);
       if (error) {
         if (emailChanged) {
           const { error: rollbackError } = await admin.auth.admin.updateUserById(id, { email: authUser.user.email ?? authEmail, email_confirm: true });
