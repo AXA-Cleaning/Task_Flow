@@ -35,7 +35,9 @@ jobs:
           REPOSITORY: ${{ github.event.repository.name }}
           OWNER: ${{ github.repository_owner }}
         run: |
-          if [ -n "$CONFIGURED_BASE_PATH" ]; then
+          if [ -f public/CNAME ]; then
+            BASE_PATH="/"
+          elif [ -n "$CONFIGURED_BASE_PATH" ]; then
             BASE_PATH="$CONFIGURED_BASE_PATH"
           elif [ -n "$PAGES_BASE_PATH" ]; then
             BASE_PATH="$PAGES_BASE_PATH"

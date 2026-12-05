@@ -117,16 +117,20 @@ function profileForRequest(request: Request, state: MockState) {
   }
 }
 
+function corsHeaders(request: Request) {
+  return {
+    'access-control-allow-origin': request.headers().origin ?? 'http://127.0.0.1:5173',
+    'access-control-allow-headers': 'apikey, authorization, x-client-info, content-type',
+    'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'access-control-allow-credentials': 'true',
+  };
+}
+
 async function reply(route: Route, body: unknown, status = 200) {
   await route.fulfill({
     status,
     contentType: 'application/json',
-    headers: {
-      'access-control-allow-origin': 'http://127.0.0.1:5173',
-      'access-control-allow-headers': 'apikey, authorization, x-client-info, content-type',
-      'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-      'access-control-allow-credentials': 'true',
-    },
+    headers: corsHeaders(route.request()),
     body: JSON.stringify(body),
   });
 }
@@ -292,12 +296,7 @@ export async function installMockSupabase(page: Page, state: MockState) {
     if (method === 'OPTIONS') {
       await route.fulfill({
         status: 204,
-        headers: {
-          'access-control-allow-origin': 'http://127.0.0.1:5173',
-          'access-control-allow-headers': 'apikey, authorization, x-client-info, content-type',
-          'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'access-control-allow-credentials': 'true',
-        },
+        headers: corsHeaders(request),
       });
       return;
     }
@@ -345,7 +344,8 @@ export async function installMockSupabase(page: Page, state: MockState) {
     }
     if (pathname.startsWith('/storage/v1/object/')) {
       if (pathname.includes('/sign/')) {
-        return reply(route, { signedURL: 'http://127.0.0.1:5173/mock-proof.png', path: 'mock-proof', token: 'mock' });
+        const origin = request.headers().origin ?? 'http://127.0.0.1:5173';
+        return reply(route, { signedURL: `${origin}/mock-proof.png`, path: 'mock-proof', token: 'mock' });
       }
       const objectPath = decodeURIComponent(pathname.split('/task-proofs/')[1] ?? '');
       state.uploadedObjects.push(objectPath);
@@ -357,7 +357,7 @@ export async function installMockSupabase(page: Page, state: MockState) {
       if (method === 'HEAD') {
         return route.fulfill({
           status: 200,
-          headers: { 'access-control-allow-origin': 'http://127.0.0.1:5173', 'content-range': '*/0' },
+          headers: { ...corsHeaders(request), 'content-range': '*/0' },
         });
       }
       if (table === 'profiles') {

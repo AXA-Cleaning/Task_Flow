@@ -12,8 +12,9 @@ Set GitHub Pages variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VI
 
 - Organization/user site `OWNER.github.io`: `/`
 - Project site `OWNER.github.io/REPOSITORY/`: `/REPOSITORY/`
+- Custom domain: `/`, regardless of the repository site path. Put the domain in `public/CNAME`; the Pages workflow uses the root path and includes that file in the artifact.
 
-Set Pages to GitHub Actions, push to `main`, and check the deployment and direct nested-route loads. `dist/404.html` is a Pages fallback. `VITE_BASE_PATH` is a build-time setting.
+Set Pages to GitHub Actions, push to `main`, and check the deployment and direct nested-route loads. `dist/404.html` is a Pages fallback. `VITE_BASE_PATH` is a build-time setting; it is ignored when `public/CNAME` configures a custom domain.
 
 ## Controlled release
 
