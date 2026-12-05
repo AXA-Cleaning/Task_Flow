@@ -8,6 +8,10 @@ for (const value of forbidden) {
 }
 const basePath = process.env.EXPECTED_BASE_PATH ?? '/';
 const normalizedBase = basePath === '/' ? '/' : `/${basePath.replace(/^\/+|\/+$/g, '')}/`;
+const customDomain = (await readFile('public/CNAME', 'utf8')).trim();
+if (!customDomain) throw new Error('Pages custom-domain file must contain a domain.');
+if (normalizedBase !== '/') throw new Error('Pages custom domains must use the root base path.');
+if ((await readFile('dist/CNAME', 'utf8')).trim() !== customDomain) throw new Error('Pages artifact must include the configured custom domain.');
 const escapedBase = normalizedBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const assetPattern = new RegExp(`(?:src|href)="${escapedBase}assets/`);
 if (!assetPattern.test(html) || !assetPattern.test(fallback)) throw new Error(`Pages HTML must reference compiled assets under the configured base path ${normalizedBase}.`);
